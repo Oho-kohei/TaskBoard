@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>タスク一覧</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header>
+    <h1>Task Board</h1>
+</header>
+
+<main>
+
+    <h2 class="page-title">タスク一覧</h2>
+
+    <div class="actions" style="margin-bottom: 20px;">
+        <a class="button button-success"
+           th:href="@{/tasks/new}">
+            新規タスク作成
+        </a>
+
+        <a class="button button-secondary"
+           th:href="@{/categories}">
+            カテゴリ管理
+        </a>
+    </div>
+
+    <div class="message-success"
+         th:if="${message != null}"
+         th:text="${message}">
+    </div>
+
+    <div class="card">
+
+        <form class="search-form"
+              th:action="@{/tasks}"
+              method="get">
+
+            <div class="form-group">
+                <label for="keyword">タイトル</label>
+
+                <input type="text"
+                       id="keyword"
+                       name="keyword"
+                       th:value="${keyword}"
+                       placeholder="タイトルを入力">
+            </div>
+
+            <div class="form-group">
+                <label for="status">状態</label>
+
+                <select id="status"
+                        name="status">
+
+                    <option value="">
+                        すべての状態
+                    </option>
+
+                    <option value="TODO"
+                            th:selected="${status == 'TODO'}">
+                        TODO
+                    </option>
+
+                    <option value="IN_PROGRESS"
+                            th:selected="${status == 'IN_PROGRESS'}">
+                        IN_PROGRESS
+                    </option>
+
+                    <option value="DONE"
+                            th:selected="${status == 'DONE'}">
+                        DONE
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="categoryId">カテゴリ</label>
+
+                <select id="categoryId"
+                        name="categoryId">
+
+                    <option value="">
+                        すべてのカテゴリ
+                    </option>
+
+                    <option th:each="category : ${categories}"
+                            th:value="${category.id}"
+                            th:text="${category.name}"
+                            th:selected="${categoryId == category.id}">
+                    </option>
+
+                </select>
+            </div>
+
+            <div class="actions">
+                <button class="button"
+                        type="submit">
+                    検索
+                </button>
+
+                <a class="button button-secondary"
+                   th:href="@{/tasks}">
+                    クリア
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>タイトル</th>
+                <th>カテゴリ</th>
+                <th>優先度</th>
+                <th>期限</th>
+                <th>状態</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="task : ${tasks}">
+
+                <td th:text="${task.id}"></td>
+
+                <td>
+                    <a th:href="@{/tasks/{id}(id=${task.id})}"
+                       th:text="${task.title}">
+                    </a>
+                </td>
+
+                <td th:text="${task.category != null
+                              ? task.category.name
+                              : ''}">
+                </td>
+
+                <td>
+    <span th:if="${task.priority.name() == 'HIGH'}"
+          class="priority-high"
+          th:text="${task.priority.label}">
+    </span>
+
+    <span th:if="${task.priority.name() == 'MEDIUM'}"
+          class="priority-medium"
+          th:text="${task.priority.label}">
+    </span>
+
+    <span th:if="${task.priority.name() == 'LOW'}"
+          class="priority-low"
+          th:text="${task.priority.label}">
+    </span>
+</td>
+
+                <td>
+                    <span th:text="${task.dueDate}"></span>
+
+                    <span class="overdue"
+                          th:if="${task.overdue}">
+                        （期限切れ）
+                    </span>
+                </td>
+
+                <td>
+    <span th:if="${task.status.name() == 'TODO'}"
+          class="status-todo"
+          th:text="${task.status.label}">
+    </span>
+
+    <span th:if="${task.status.name() == 'IN_PROGRESS'}"
+          class="status-progress"
+          th:text="${task.status.label}">
+    </span>
+
+    <span th:if="${task.status.name() == 'DONE'}"
+          class="status-done"
+          th:text="${task.status.label}">
+    </span>
+</td>
+
+                <td>
+
+                    <form th:if="${!#strings.equals(task.status, 'DONE')}"
+                          th:action="@{/tasks/{id}/complete(id=${task.id})}"
+                          method="post">
+
+                        <button class="button button-success"
+                                type="submit">
+                            完了
+                        </button>
+
+                    </form>
+
+                    <span th:if="${#strings.equals(task.status, 'DONE')}">
+                        完了済み
+                    </span>
+
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(tasks)}">
+                <td colspan="7">
+                    該当するタスクはありません。
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="pagination"
+             th:if="${totalPages > 0}">
+
+            <a th:if="${currentPage > 1}"
+               th:href="@{/tasks(
+                   page=${currentPage - 1},
+                   keyword=${keyword},
+                   status=${status},
+                   categoryId=${categoryId}
+               )}">
+                前へ
+            </a>
+
+            <th:block th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
+
+                <span class="current"
+                      th:if="${pageNumber == currentPage}"
+                      th:text="${pageNumber}">
+                </span>
+
+                <a th:if="${pageNumber != currentPage}"
+                   th:href="@{/tasks(
+                       page=${pageNumber},
+                       keyword=${keyword},
+                       status=${status},
+                       categoryId=${categoryId}
+                   )}"
+                   th:text="${pageNumber}">
+                </a>
+
+            </th:block>
+
+            <a th:if="${currentPage < totalPages}"
+               th:href="@{/tasks(
+                   page=${currentPage + 1},
+                   keyword=${keyword},
+                   status=${status},
+                   categoryId=${categoryId}
+               )}">
+                次へ
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

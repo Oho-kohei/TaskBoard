@@ -1,0 +1,19 @@
+CREATE TABLE categories (
+    id BIGSERIAL PRIMARY KEY,
+    name VARCHAR(20) NOT NULL UNIQUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE tasks (
+    id BIGSERIAL PRIMARY KEY,
+    title VARCHAR(50) NOT NULL,
+    description VARCHAR(500),
+    category_id BIGINT NOT NULL REFERENCES categories(id),
+    priority VARCHAR(10) NOT NULL
+        CHECK (priority IN ('HIGH','MEDIUM','LOW')),
+    status VARCHAR(20) NOT NULL
+        CHECK (status IN ('TODO','IN_PROGRESS','DONE')),
+    due_date DATE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);

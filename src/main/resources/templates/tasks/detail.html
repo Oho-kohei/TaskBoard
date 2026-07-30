@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>タスク詳細</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header>
+    <h1>Task Board</h1>
+</header>
+
+<main>
+
+    <h2 class="page-title">タスク詳細</h2>
+
+    <div class="card">
+
+        <table>
+
+            <tr>
+                <th style="width:220px;">ID</th>
+                <td th:text="${task.id}"></td>
+            </tr>
+
+            <tr>
+                <th>タイトル</th>
+                <td th:text="${task.title}"></td>
+            </tr>
+
+            <tr>
+                <th>詳細</th>
+                <td th:text="${task.description}"></td>
+            </tr>
+
+            <tr>
+                <th>カテゴリ</th>
+                <td th:text="${task.category != null ? task.category.name : '未設定'}"></td>
+            </tr>
+
+            <tr>
+                <th>優先度</th>
+                <td th:text="${task.priority.label}"></td>
+            </tr>
+
+            <tr>
+                <th>状態</th>
+                <td th:text="${task.status.label}"></td>
+            </tr>
+
+            <tr>
+                <th>期限</th>
+                <td>
+                    <span th:text="${task.dueDate}"></span>
+
+                    <span class="overdue"
+                          th:if="${task.overdue}">
+                        （期限切れ）
+                    </span>
+                </td>
+            </tr>
+
+        </table>
+
+        <br>
+
+        <div class="actions">
+
+            <a class="button"
+               th:href="@{/tasks/{id}/edit(id=${task.id})}">
+                編集
+            </a>
+
+            <form th:if="${!#strings.equals(task.status,'DONE')}"
+                  th:action="@{/tasks/{id}/complete(id=${task.id})}"
+                  method="post">
+
+                <button class="button button-success"
+                        type="submit">
+                    完了
+                </button>
+
+            </form>
+
+            <form th:action="@{/tasks/{id}/delete(id=${task.id})}"
+                  method="post"
+                  onsubmit="return confirm('このタスクを削除しますか？');">
+
+                <button class="button button-danger"
+                        type="submit">
+                    削除
+                </button>
+
+            </form>
+
+            <a class="button button-secondary"
+               th:href="@{/tasks}">
+                一覧へ戻る
+            </a>
+
+        </div>
+
+    </div>
+
+</main>
+
+</body>
+</html>

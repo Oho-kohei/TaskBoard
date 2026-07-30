@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>カテゴリ一覧</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body>
+
+<header>
+    <h1>Task Board</h1>
+</header>
+
+<main>
+
+    <h2 class="page-title">カテゴリ管理</h2>
+
+    <div class="actions" style="margin-bottom: 20px;">
+        <a class="button button-secondary"
+           th:href="@{/tasks}">
+            タスク一覧
+        </a>
+
+        <a class="button button-success"
+           th:href="@{/tasks/new}">
+            新規タスク作成
+        </a>
+    </div>
+
+    <div class="message-success"
+         th:if="${message != null}"
+         th:text="${message}">
+    </div>
+
+    <div class="card">
+
+        <h3>カテゴリ登録</h3>
+
+        <form th:action="@{/categories}"
+              th:object="${categoryForm}"
+              method="post">
+
+            <div class="form-group">
+                <label for="name">カテゴリ名</label>
+
+                <input type="text"
+                       id="name"
+                       th:field="*{name}"
+                       placeholder="カテゴリ名を入力">
+
+                <div class="error-text"
+                     th:if="${#fields.hasErrors('name')}"
+                     th:errors="*{name}">
+                </div>
+            </div>
+
+            <button class="button button-success"
+                    type="submit">
+                登録
+            </button>
+
+        </form>
+
+    </div>
+
+    <div class="card">
+
+        <h3>カテゴリ一覧</h3>
+
+        <table>
+
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>カテゴリ名</th>
+                <th>タスク数</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            <tr th:each="category : ${categories}">
+
+                <td th:text="${category.id}"></td>
+
+                <td th:text="${category.name}"></td>
+
+                <td th:text="${category.taskCount}"></td>
+
+                <td>
+                    <form th:action="@{/categories/{id}/delete(id=${category.id})}"
+                          method="post"
+                          onsubmit="return confirm('このカテゴリを削除しますか？');">
+
+                        <button class="button button-danger"
+                                type="submit">
+                            削除
+                        </button>
+
+                    </form>
+                </td>
+
+            </tr>
+
+            <tr th:if="${#lists.isEmpty(categories)}">
+                <td colspan="4">
+                    カテゴリは登録されていません。
+                </td>
+            </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</main>
+
+</body>
+</html>
